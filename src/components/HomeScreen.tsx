@@ -12,8 +12,9 @@ import { visualSubjects } from '../lib/visualSubjects'
 import type { ClockLevel } from '../lib/clock'
 import type { MoneyLevel } from '../lib/money'
 import type { FractionLevel } from '../lib/fraction'
+import type { PrefectureLevel } from '../lib/prefecture'
 
-interface Props { onStart: (level: LevelDef, difficulty: Difficulty) => void; onDanStart: (level: DanLevel) => void; onStageStart: (level: KanjiLevel | ClockLevel | MoneyLevel | FractionLevel) => void; onReview: () => void; onReport: () => void }
+interface Props { onStart: (level: LevelDef, difficulty: Difficulty) => void; onDanStart: (level: DanLevel) => void; onStageStart: (level: KanjiLevel | ClockLevel | MoneyLevel | FractionLevel | PrefectureLevel) => void; onReview: () => void; onReport: () => void }
 
 export default function HomeScreen({ onStart, onDanStart, onStageStart, onReview, onReport }: Props) {
   const [selected, select] = useState<LevelDef | null>(null)
@@ -42,7 +43,7 @@ export default function HomeScreen({ onStart, onDanStart, onStageStart, onReview
         aria-current={day.isToday ? 'date' : undefined}><span className="sr-only">{day.date} {day.played ? '学習済み' : '未学習'} </span>{day.weekday}</li>)}</ul>
     </section>
     {review.length > 0 && <section className="learning-card" aria-labelledby="review-title"><h2 id="review-title">ふくしゅう</h2>
-      <p>算数 {count('math')}問・漢字 {count('kanji')}問{count('clock') > 0 && `・とけい ${count('clock')}問`}{count('money') > 0 && `・おかね ${count('money')}問`}{count('fraction') > 0 && `・ぶんすう・しょうすう ${count('fraction')}問`}</p><button className="action primary" onClick={onReview}>ふくしゅうをはじめる</button>
+      <p>算数 {count('math')}問・漢字 {count('kanji')}問{count('clock') > 0 && `・とけい ${count('clock')}問`}{count('money') > 0 && `・おかね ${count('money')}問`}{count('fraction') > 0 && `・ぶんすう・しょうすう ${count('fraction')}問`}{count('prefecture') > 0 && `・とどうふけん ${count('prefecture')}問`}</p><button className="action primary" onClick={onReview}>ふくしゅうをはじめる</button>
     </section>}
     <section aria-labelledby="levels-title">
       <div className="section-heading"><h2 id="levels-title">レベルをえらぼう</h2><span>全6レベル</span></div>

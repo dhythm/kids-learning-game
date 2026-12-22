@@ -8,13 +8,16 @@ import { clockLevels, type ClockTime } from './clock'
 import { clockChoices, formatTime } from './clockQuestions'
 import { coinsSignature, denominations, moneyLevels, moneyTotal, type CoinGroup } from './money'
 import { fractionLevels } from './fraction'
+import { prefectureLevels } from './prefecture'
 import { fractionChoices } from './fractionQuestions'
+import { prefectureChoices } from './prefectureQuestions'
 import { moneyChoices } from './moneyQuestions'
 
 export type ReviewItem = { kind: 'math'; levelId: string; difficulty: Difficulty; missedAt: number; promptText?: string } & Omit<Question, 'choices' | 'prompt'>
   | { kind: 'kanji'; gradeId: string; kanji: string; word: string; wordReading: string; missedAt: number }
   | { kind: 'clock'; levelId: string; hour: number; minute: number; missedAt: number }
   | { kind: 'fraction'; levelId: string; text: string; answer: string; missedAt: number }
+  | { kind: 'prefecture'; levelId: string; text: string; answer: string; missedAt: number }
   | { kind: 'money'; levelId: string; coins: CoinGroup[]; total: number; missedAt: number }
 
 export interface ReviewQuestion { key: string; prompt: string; promptLabel: string; spokenPrompt?: string; answer: string; choices: string[]; clock?: ClockTime; money?: CoinGroup[]; example?: string }
@@ -24,6 +27,7 @@ export function reviewKey(item: ReviewItem) {
   if (item.kind === 'clock') return `clock:${item.hour}:${item.minute}`
   if (item.kind === 'money') return `money:${item.total}:${coinsSignature(item.coins)}`
   if (item.kind === 'fraction') return `fraction:${item.text}`
+  if (item.kind === 'prefecture') return `prefecture:${item.text}`
   return item.kind === 'math' ? `math:${item.text}` : `kanji:${item.word}`
 }
 
@@ -35,6 +39,7 @@ function validItem(value: unknown): value is ReviewItem {
   const item = value as Record<string, unknown>
   if (!natural(item.missedAt)) return false
   if (item.kind === 'fraction') return fractionLevels.some(level => level.id === item.levelId) && nonempty(item.text) && nonempty(item.answer)
+  if (item.kind === 'prefecture') return prefectureLevels.some(level => level.id === item.levelId) && nonempty(item.text) && nonempty(item.answer)
   if (item.kind === 'clock') {
     const stage = clockLevels.find(level => level.id === item.levelId)
     return !!stage && natural(item.hour) && item.hour >= 1 && item.hour <= 12 && natural(item.minute) && item.minute < 60 && item.minute % stage.step === 0
@@ -86,6 +91,8 @@ export function removeSolved(keys: string[]) {
 export function toReviewQuestions(items: ReviewItem[], rng = Math.random): ReviewQuestion[] {
   return shuffle([...items], rng).slice(0, 10).map(item => {
     const key = reviewKey(item)
+    if (item.kind === 'prefecture') return { key, prompt: item.text, promptLabel: 'こたえを えらぼう', answer: item.answer,
+      choices: prefectureChoices(item.answer, rng) }
     if (item.kind === 'fraction') return { key, prompt: item.text, promptLabel: 'こたえを えらぼう', answer: item.answer,
       choices: fractionChoices(item.answer, rng, item.text) }
     if (item.kind === 'clock') {
