@@ -4,12 +4,15 @@ import KanjiDrillScreen from './components/KanjiDrillScreen'
 import ClockDrillScreen from './components/ClockDrillScreen'
 import MoneyDrillScreen from './components/MoneyDrillScreen'
 import FractionDrillScreen from './components/FractionDrillScreen'
+import PrefectureDrillScreen from './components/PrefectureDrillScreen'
 import type { ClockLevel } from './lib/clock'
 import type { MoneyLevel } from './lib/money'
 import type { FractionLevel } from './lib/fraction'
+import type { PrefectureLevel } from './lib/prefecture'
 import { generateClockSet, type ClockQuestion } from './lib/clockQuestions'
 import { generateMoneySet, type MoneyQuestion } from './lib/moneyQuestions'
 import { generateFractionSet, type FractionQuestion } from './lib/fractionQuestions'
+import { generatePrefectureSet, type PrefectureQuestion } from './lib/prefectureQuestions'
 import HomeScreen from './components/HomeScreen'
 import ResultScreen from './components/ResultScreen'
 import ParentReport from './components/ParentReport'
@@ -28,13 +31,14 @@ import { getBest, saveResult, type BestScore } from './lib/storage'
 
 type MathSelection = { level: LevelDef; difficulty: Difficulty } | { level: DanLevel; difficulty: 'normal' }
 type KanjiSelection = { level: KanjiLevel }
-type Selection = MathSelection | { level: KanjiLevel | ClockLevel | MoneyLevel | FractionLevel }
+type Selection = MathSelection | { level: KanjiLevel | ClockLevel | MoneyLevel | FractionLevel | PrefectureLevel }
 type Screen = { name: 'home' } | { name: 'report' }
   | (MathSelection & { name: 'math'; questions: Question[] })
   | (KanjiSelection & { name: 'kanji'; questions: KanjiQuestion[] })
   | { name: 'clock'; level: ClockLevel; questions: ClockQuestion[] }
   | { name: 'money'; level: MoneyLevel; questions: MoneyQuestion[] }
   | { name: 'fraction'; level: FractionLevel; questions: FractionQuestion[] }
+  | { name: 'prefecture'; level: PrefectureLevel; questions: PrefectureQuestion[] }
   | { name: 'review'; questions: ReviewQuestion[] }
   | { name: 'result'; selection: Selection | null; result: DrillResult; isNewRecord: boolean; best?: BestScore; newBadges: BadgeDef[]; remaining?: number }
 
@@ -50,7 +54,8 @@ export default function App() {
       const { level } = selection
       if ('step' in level) setScreen({ name: 'clock', level, questions: generateClockSet(level) })
       else if ('minCoins' in level) setScreen({ name: 'money', level, questions: generateMoneySet(level) })
-      else if ('unit' in level) setScreen({ name: 'fraction', level, questions: generateFractionSet(level) })
+      else if ('unit' in level && level.unit === 'fraction') setScreen({ name: 'fraction', level, questions: generateFractionSet(level) })
+      else if ('unit' in level && level.unit === 'prefecture') setScreen({ name: 'prefecture', level, questions: generatePrefectureSet(level) })
       else setScreen({ name: 'kanji', level, questions: generateKanjiSet(level.entries) })
     }
   }
@@ -74,7 +79,7 @@ export default function App() {
     setScreen({ name: 'result', selection, result, newBadges, isNewRecord, best: getBest(key) })
   }
   return <>
-    <header className="masthead"><div><span className="brand"><b aria-hidden="true">▦</b>まなびノート</span><span className="subject">さんすう・かんじ・とけい・おかね・ぶんすう</span></div></header>
+    <header className="masthead"><div><span className="brand"><b aria-hidden="true">▦</b>まなびノート</span><span className="subject">さんすう・かんじ・とけい・おかね・ぶんすう・しゃかい</span></div></header>
     <main>
       {screen.name === 'home' && <HomeScreen onStart={(level, difficulty) => start({ level, difficulty })} onDanStart={level => start({ level, difficulty: 'normal' })}
         onStageStart={level => start({ level })} onReview={startReview} onReport={() => setScreen({ name: 'report' })} />}
@@ -84,6 +89,7 @@ export default function App() {
       {screen.name === 'clock' && <ClockDrillScreen {...screen} onFinish={(result, missed) => finish(screen, result, missed)} />}
       {screen.name === 'money' && <MoneyDrillScreen {...screen} onFinish={(result, missed) => finish(screen, result, missed)} />}
       {screen.name === 'fraction' && <FractionDrillScreen {...screen} onFinish={(result, missed) => finish(screen, result, missed)} />}
+      {screen.name === 'prefecture' && <PrefectureDrillScreen {...screen} onFinish={(result, missed) => finish(screen, result, missed)} />}
       {screen.name === 'review' && <ReviewDrillScreen {...screen} onFinish={finishReview} />}
       {screen.name === 'result' && <ResultScreen {...screen} title={screen.selection?.level.title ?? 'ふくしゅう'}
         subtitle={screen.selection && 'difficulty' in screen.selection ? difficultyLabels[screen.selection.difficulty] : undefined}
